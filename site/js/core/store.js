@@ -41,6 +41,7 @@ export function cleanThumb(thumb) {
 
 export function createStore(storage, { namespace = 'wildmath:v1', now = () => Date.now() } = {}) {
   const key = (name) => `${namespace}:${name}`;
+  const cleanName = (name) => String(name ?? '').trim().slice(0, 60) || 'Untitled';
 
   function read(name, fallback) {
     try {
@@ -60,9 +61,12 @@ export function createStore(storage, { namespace = 'wildmath:v1', now = () => Da
     }
   }
 
+  /** Names and pictures are checked on the way out too: storage may have been changed by hand. */
   function allSaves() {
     const list = read('saves', []);
-    return Array.isArray(list) ? list.filter((s) => s && typeof s.id === 'string') : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter((s) => s && typeof s.id === 'string')
+      .map((s) => ({ ...s, name: cleanName(typeof s.name === 'string' ? s.name : ''), thumb: cleanThumb(s.thumb) }));
   }
 
   /** Add an entry at the top. If storage refuses it with a thumbnail, try once more without. */
@@ -81,8 +85,6 @@ export function createStore(storage, { namespace = 'wildmath:v1', now = () => Da
     for (let n = 2; list.some((s) => s.id === id); n++) id = `${labId}-${stamp.toString(36)}-${n}`;
     return id;
   }
-
-  const cleanName = (name) => String(name ?? '').trim().slice(0, 60) || 'Untitled';
 
   const api = {
     saveSession: (labId, session) => write(`session:${labId}`, session),

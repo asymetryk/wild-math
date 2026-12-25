@@ -8,6 +8,7 @@ export function h(tag, attrs = {}, ...children) {
     if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
     else if (name === 'class') el.className = value;
     else if (name === 'text') el.textContent = value;
+    else if (name === 'style') el.style.cssText = value; // the content security policy blocks style attributes
     else if (name === 'html') el.innerHTML = value; // only ever used with text written in this repo
     else el.setAttribute(name, value === true ? '' : value);
   }

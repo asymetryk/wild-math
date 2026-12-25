@@ -31,6 +31,12 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: __NODE__
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: web
           image: __WEB_IMAGE__
@@ -56,11 +62,20 @@ spec:
             limits: { cpu: 200m, memory: 96Mi }
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          env:
+            - { name: XDG_DATA_HOME, value: /tmp/caddy }
+            - { name: XDG_CONFIG_HOME, value: /tmp/caddy }
           volumeMounts:
+            - name: tmp
+              mountPath: /tmp
             - name: bundle
               mountPath: /bundle
               readOnly: true
       volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 32Mi }
         - name: bundle
           configMap:
             name: wild-math-site

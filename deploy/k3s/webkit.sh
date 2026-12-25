@@ -22,10 +22,10 @@ kubectl exec "$POD" -n "$NS" -- mkdir -p /tmp/w/shots
 COPYFILE_DISABLE=1 tar --no-xattrs -cf - site tests/browser | kubectl exec -i "$POD" -n "$NS" -- tar -C /tmp/w -xf -
 kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w && (nohup node tests/browser/serve.mjs site 8080 >/tmp/w/serve.log 2>&1 &) ; sleep 1'
 STATUS=0
-kubectl exec "$POD" -n "$NS" -- sh -c "cd /tmp/w && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --no-audit --no-fund --ignore-scripts playwright@$VERSION >/dev/null 2>&1" || STATUS=$?
+kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --no-audit --no-fund --ignore-scripts "playwright@$1" >/dev/null 2>&1' _ "$VERSION" || STATUS=$?
 for SUITE in $SUITES; do
   echo "## suite: $SUITE"
-  kubectl exec "$POD" -n "$NS" -- sh -c "cd /tmp/w && BASE=http://127.0.0.1:8080 SHOTS=/tmp/w/shots node tests/browser/$SUITE.mjs" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
+  kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w && BASE=http://127.0.0.1:8080 SHOTS=/tmp/w/shots node "tests/browser/$1.mjs"' _ "$SUITE" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
 done
 mkdir -p evidence
 kubectl exec "$POD" -n "$NS" -- tar -C /tmp/w/shots -cf - . | tar -C evidence -xf - || true

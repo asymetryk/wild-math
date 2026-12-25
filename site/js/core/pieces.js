@@ -47,7 +47,7 @@ function cleanParams(params) {
   return out;
 }
 
-function cleanPiece(raw, isKnownLab) {
+function readPiece(raw, isKnownLab) {
   if (!raw || typeof raw !== 'object') return null;
   const session = raw.session;
   if (!session || typeof session !== 'object') return null;
@@ -82,6 +82,15 @@ function cleanPiece(raw, isKnownLab) {
       sound: cleanSound(session.sound),
     },
   };
+}
+
+/** Values that cannot even be turned into text or a number count as a damaged piece. */
+function cleanPiece(raw, isKnownLab) {
+  try {
+    return readPiece(raw, isKnownLab);
+  } catch {
+    return null;
+  }
 }
 
 /**

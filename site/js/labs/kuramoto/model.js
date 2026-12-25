@@ -178,7 +178,7 @@ export function createKuramoto({ seed, count, coupling, spread }) {
         if (!Number.isFinite(value)) return false;
         theta[i] = wrap(value);
       }
-      t = Number.isFinite(Number(snap.t)) ? Math.max(0, Number(snap.t)) : 0;
+      t = Number.isFinite(snap.t) ? Math.max(0, snap.t) : 0;
       pinned = -1;
       return true;
     },
