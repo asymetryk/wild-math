@@ -386,3 +386,27 @@ test('store: saves changed by hand get a text name and only inline pictures', ()
   assert.equal(store.getSave('a').thumb, null);
   assert.equal(store.remix('a').entry.name, 'Untitled (remix)');
 });
+
+test('session and store: hostile values left in storage never throw', () => {
+  const bad = { toString: 1, valueOf: 1 };
+  const specs = [{ id: 'coupling', type: 'range', min: 0, max: 8, step: 0.1, value: 2 }];
+  const session = { v: 2, lab: 'kuramoto', seed: '1', params: { coupling: 2 }, state: null };
+  for (const damaged of [{ ...session, params: { coupling: bad } }, { ...session, sound: { tempo: bad } }]) {
+    assert.doesNotThrow(() => readSession(damaged, { labId: 'kuramoto', specs }));
+  }
+  let deep = [];
+  for (let i = 0; i < 4500; i++) deep = [deep];
+  const storage = memoryStorage();
+  storage.setItem('wildmath:v1:saves', JSON.stringify([
+    { id: 'date', lab: 'kuramoto', name: 'A', savedAt: bad, session },
+    { id: 'lab', lab: bad, name: 'B', savedAt: 1, session },
+    { id: 'deep', lab: 'kuramoto', name: 'C', savedAt: 1, session: { ...session, state: deep } },
+    { id: 'extra', lab: 'kuramoto', name: 'E', savedAt: 1, session, extra: deep },
+    { id: '\ud800', lab: 'kuramoto', name: 'F', savedAt: 1, session },
+  ]));
+  const store = createStore(storage);
+  assert.deepEqual(store.listSaves().map((s) => [s.id, s.savedAt]), [['date', 0]]);
+  assert.equal(store.remix('deep').reason, 'missing');
+  const file = JSON.stringify({ format: PIECE_FORMAT, formatVersion: 1, pieces: [{ name: 'D', lab: 'kuramoto', session: { ...session, state: deep } }] });
+  assert.equal(parsePieces(file, { isKnownLab: () => true }).ok, false);
+});

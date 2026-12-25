@@ -159,16 +159,20 @@ await goto('labs/kuramoto.html');
 await goto('proofs.html#%');
 await waitFor("document.querySelectorAll('#proofs > details').length === 16");
 check('a damaged link shows the page with its first section open', (await evaluate("document.querySelector('#proofs > details').open")) === true);
-const errorsBefore = pageErrors.length;
-const blocked = await evaluate(`(async () => {
-  const seen = [];
-  addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective));
-  const s = document.createElement('script'); s.textContent = 'window.injected = true'; document.head.append(s);
-  await fetch('css/site.css').catch(() => {});
-  await new Promise((done) => setTimeout(done, 200));
-  return { ran: Boolean(window.injected), seen };
-})()`);
-check('the policy blocks inline scripts and network calls', !blocked.ran && blocked.seen.includes('script-src-elem') && blocked.seen.includes('connect-src'), JSON.stringify(blocked));
-pageErrors.length = errorsBefore; // the two blocked attempts above are logged as errors on purpose
+// Only the k3s preview server does not send site/_headers. Everywhere else the policy must be there.
+const policy = (await fetch(`${BASE}/proofs.html`)).headers.get('content-security-policy');
+if (policy || !new URL(BASE).hostname.startsWith('wild-math-preview.')) {
+  const errorsBefore = pageErrors.length;
+  const blocked = await evaluate(`(async () => {
+    const seen = [];
+    addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective));
+    const s = document.createElement('script'); s.textContent = 'window.injected = true'; document.head.append(s);
+    await fetch('css/site.css').catch(() => {});
+    await new Promise((done) => setTimeout(done, 200));
+    return { ran: Boolean(window.injected), seen };
+  })()`);
+  check('the policy blocks inline scripts and network calls', !blocked.ran && blocked.seen.includes('script-src-elem') && blocked.seen.includes('connect-src'), JSON.stringify(blocked));
+  pageErrors.length = errorsBefore; // the two blocked attempts above are logged as errors on purpose
+} else console.log('# skipped: this server sends no content security policy');
 
 finish();

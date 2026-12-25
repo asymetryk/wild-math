@@ -2,7 +2,7 @@
 // or device, and read back in with every field checked. No DOM, so this is tested in Node.
 
 import { cleanThumb } from './store.js';
-import { cleanCamera, cleanSound } from './session.js';
+import { cleanCamera, cleanSound, isShallow } from './session.js';
 
 export const PIECE_FORMAT = 'wildmath-pieces';
 export const PIECE_FORMAT_VERSION = 1;
@@ -57,6 +57,7 @@ function readPiece(raw, isKnownLab) {
   const params = cleanParams(session.params);
   if (!params) return null;
   let state = session.state ?? null;
+  if (!isShallow(state)) return null;
   try {
     const text = JSON.stringify(state);
     if (text.length > MAX_STATE_CHARS) return null;

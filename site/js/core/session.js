@@ -113,7 +113,15 @@ export function makeSession({ labId, seed, params, paused, state, palette = null
 }
 
 /** Check a stored record before trusting it. Returns a clean session or null. */
-export function readSession(raw, { labId, specs }) {
+export function readSession(...args) {
+  try {
+    return parseSession(...args);
+  } catch {
+    return null; // holds something that cannot even be read as a number or text
+  }
+}
+
+function parseSession(raw, { labId, specs }) {
   if (!raw || typeof raw !== 'object') return null;
   if ((raw.v !== 1 && raw.v !== SESSION_VERSION) || raw.lab !== labId) return null;
   if (typeof raw.seed !== 'string' || raw.seed === '') return null;
@@ -128,4 +136,10 @@ export function readSession(raw, { labId, specs }) {
     camera: cleanCamera(raw.camera),
     sound: cleanSound(raw.sound),
   };
+}
+
+/** True when nested no deeper than any lab's own state, so copying it can never exhaust the stack. */
+export function isShallow(value, levels = 16) {
+  if (value === null || typeof value !== 'object') return true;
+  return levels > 0 && Object.values(value).every((v) => isShallow(v, levels - 1));
 }
