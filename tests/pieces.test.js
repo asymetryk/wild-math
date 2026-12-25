@@ -394,19 +394,20 @@ test('session and store: hostile values left in storage never throw', () => {
   for (const damaged of [{ ...session, params: { coupling: bad } }, { ...session, sound: { tempo: bad } }]) {
     assert.doesNotThrow(() => readSession(damaged, { labId: 'kuramoto', specs }));
   }
-  let deep = [];
-  for (let i = 0; i < 4500; i++) deep = [deep];
+  // Written as text, because JSON.stringify itself runs out of stack on nesting this deep.
+  const nested = (text) => text.replaceAll('"DEEP"', '['.repeat(20000) + ']'.repeat(20000));
+  const deep = 'DEEP';
   const storage = memoryStorage();
-  storage.setItem('wildmath:v1:saves', JSON.stringify([
+  storage.setItem('wildmath:v1:saves', nested(JSON.stringify([
     { id: 'date', lab: 'kuramoto', name: 'A', savedAt: bad, session },
     { id: 'lab', lab: bad, name: 'B', savedAt: 1, session },
     { id: 'deep', lab: 'kuramoto', name: 'C', savedAt: 1, session: { ...session, state: deep } },
     { id: 'extra', lab: 'kuramoto', name: 'E', savedAt: 1, session, extra: deep },
     { id: '\ud800', lab: 'kuramoto', name: 'F', savedAt: 1, session },
-  ]));
+  ])));
   const store = createStore(storage);
   assert.deepEqual(store.listSaves().map((s) => [s.id, s.savedAt]), [['date', 0]]);
   assert.equal(store.remix('deep').reason, 'missing');
-  const file = JSON.stringify({ format: PIECE_FORMAT, formatVersion: 1, pieces: [{ name: 'D', lab: 'kuramoto', session: { ...session, state: deep } }] });
+  const file = nested(JSON.stringify({ format: PIECE_FORMAT, formatVersion: 1, pieces: [{ name: 'D', lab: 'kuramoto', session: { ...session, state: deep } }] }));
   assert.equal(parsePieces(file, { isKnownLab: () => true }).ok, false);
 });
