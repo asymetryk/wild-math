@@ -1,0 +1,10 @@
+/* Hopf lab: the base sphere beside its caption, the pair buttons and the view buttons. */
+.aux.hopf-aux { display: grid; gap: 0.5rem; }
+.hopf-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.hopf-base { width: 6.5rem; height: 6.5rem; display: block; border-radius: 8px; border: 1px solid var(--line); background: #05060a; cursor: pointer; touch-action: manipulation; }
+.hopf-side { min-width: 0; }
+.hopf-note { color: var(--muted); font-size: 0.78rem; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.hopf-pair-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.hopf-pair-keys .btn { padding-inline: 0; min-height: 44px; white-space: nowrap; }
+.orbit-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; }
+.orbit-keys .btn { padding-inline: 0; min-height: 44px; font-size: 1.15rem; }

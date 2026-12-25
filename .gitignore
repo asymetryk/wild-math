@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+.wrangler/
+evidence/
+deploy/k3s/local.env
+AGENTS.local.md

@@ -1,0 +1,10 @@
+/* Superformula: the unrolled radius plot and the sentence under the stage. */
+
+/* Nothing on this stage is dragged, so a finger on it may scroll the page as usual. */
+.stage canvas, .stage canvas:active { touch-action: auto; cursor: default; }
+
+.sf-plot { width: 100%; height: 5.5rem; display: block; }
+.sf-verdict { margin: 0.35rem 0 0; }
+
+/* Four readouts sit two by two on a phone, so each has room for its words. */
+@media (max-width: 40rem) { .readouts { grid-template-columns: 1fr 1fr; } }

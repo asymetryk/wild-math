@@ -1,0 +1,10 @@
+/* Mandelbulb lab: the scan plot beside its caption, the view buttons and the renderer line. */
+.aux.bulb-aux { display: grid; gap: 0.5rem; }
+.bulb-scan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.bulb-trace { width: 6.5rem; height: 6.5rem; display: block; border-radius: 8px; border: 1px solid var(--line); background: #05060a; }
+.bulb-side { min-width: 0; }
+.bulb-note { color: var(--muted); font-size: 0.78rem; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.orbit-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; }
+.orbit-keys .btn { padding-inline: 0; min-height: 44px; font-size: 1.15rem; }
+.orbit-keys .btn.wide { grid-column: 1 / -1; font-size: 1rem; }
+.bulb-aux > .btn { min-height: 44px; }

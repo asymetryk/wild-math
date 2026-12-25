@@ -1,0 +1,16 @@
+/* Fibonacci and friends: the ratio plot and the table of terms under the stage. */
+
+/* Nothing on this stage is dragged, so a finger on it may scroll the page as usual. */
+.stage canvas, .stage canvas:active { touch-action: auto; cursor: default; }
+
+.rec-plot { width: 100%; height: 8.5rem; display: block; }
+.rec-verdict { margin: 0.35rem 0 0; }
+
+.rec-table-wrap { max-height: 13.5rem; overflow: auto; margin-top: 0.6rem; border-top: 1px solid var(--line); }
+.rec-table { width: 100%; border-collapse: collapse; font: 0.8rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.rec-table th, .rec-table td { padding: 0.2rem 0.4rem; text-align: right; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.rec-table thead th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.rec-table tbody th { color: var(--muted); font-weight: 400; width: 2.2rem; }
+.rec-table .rec-mod { width: 2.8rem; }
+.rec-table .rec-none { color: var(--danger); }
+.rec-table tbody tr:last-child td, .rec-table tbody tr:last-child th { color: var(--accent); border-bottom: 0; }

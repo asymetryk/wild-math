@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math and proofs · Wild Math</title>
+  <meta name="description" content="The mathematics behind every Wild Math lab: a challenge, the equation, a worked example your browser recomputes, a proof or derivation, and sources.">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#proofs">Skip to the labs</a>
+  <header class="site-header">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> Gallery</a>
+    <div>
+      <h1>Math and proofs</h1>
+      <p class="tagline">What each lab is really doing: the equation, a worked example, and an honest note on what is proved and what is only simulated.</p>
+    </div>
+  </header>
+  <main>
+    <section class="proofs-intro" aria-labelledby="how-title">
+      <h2 id="how-title">How to read this page</h2>
+      <p>Every lab has the same parts: a challenge to try, the picture in words, the equation with each letter defined, a worked example, a proof or derivation you can open, what you should know first, related labs, where the mathematics is used, and sources.</p>
+      <p>Three labels tell you how far to trust a claim. <span class="badge kind-proof">Proof</span> means the steps shown are a complete argument from the stated assumptions. <span class="badge kind-derivation">Derivation</span> means a calculation that shows where a formula comes from. <span class="badge kind-evidence">Evidence, not a proof</span> means the claim rests on computer runs.</p>
+      <p id="check-summary" role="status">Recomputing the worked examples…</p>
+    </section>
+    <nav aria-label="Labs on this page"><ul class="proofs-nav" id="proofs-nav"></ul></nav>
+    <div class="proofs-list" id="proofs"></div>
+    <noscript><p class="notice">This page needs JavaScript to lay out the mathematics and recompute the examples.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <p>Wild Math prototype. Nothing you do here leaves your device.</p>
+  </footer>
+  <script type="module" src="js/proofs.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Wild Math preview: a static file server on k3s, reachable on the home LAN only.
+# Apply it with deploy.sh, which fills in __NODE__, __WEB_IMAGE__ and __PREVIEW_HOST__.
+# Not production. No tailnet device, no secrets, no persistent storage, no paid resources.
+# The site files arrive as one archive in the ConfigMap `wild-math-site` (see deploy.sh).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wild-math-preview
+  labels:
+    app.kubernetes.io/part-of: wild-math
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wild-math-preview
+  namespace: wild-math-preview
+  labels:
+    app.kubernetes.io/name: wild-math-preview
+    app.kubernetes.io/part-of: wild-math
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wild-math-preview
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wild-math-preview
+        app.kubernetes.io/part-of: wild-math
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: __NODE__
+      containers:
+        - name: web
+          image: __WEB_IMAGE__
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              mkdir -p /tmp/site && tar -xzf /bundle/site.tgz -C /tmp/site &&
+              exec caddy file-server --root /tmp/site/site --listen :8080
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }
+            limits: { cpu: 200m, memory: 96Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: bundle
+              mountPath: /bundle
+              readOnly: true
+      volumes:
+        - name: bundle
+          configMap:
+            name: wild-math-site
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wild-math-preview
+  namespace: wild-math-preview
+spec:
+  selector:
+    app.kubernetes.io/name: wild-math-preview
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wild-math-preview
+  namespace: wild-math-preview
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: __PREVIEW_HOST__
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wild-math-preview
+                port:
+                  number: 80

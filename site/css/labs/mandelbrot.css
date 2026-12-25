@@ -1,0 +1,14 @@
+/* Mandelbrot and Julia labs: the side picture beside the stage, and tighter readouts. */
+
+.stage canvas.mj-canvas { cursor: crosshair; }
+.stage canvas.mj-canvas:active { cursor: grabbing; }
+
+.aux.mj-aux { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.mj-thumb { width: 7rem; height: 7rem; display: block; border-radius: 8px; border: 1px solid var(--line); background: #05060a; }
+.mj-thumb.pick { touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.mj-side { min-width: 0; display: grid; gap: 0.3rem; }
+.mj-point { font: 600 0.85rem/1.35 var(--mono); color: var(--accent); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.mj-note { color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+.mj-side .btn.small { width: 100%; text-align: center; }
+
+.readouts dd { font-size: 0.9rem; overflow-wrap: anywhere; }

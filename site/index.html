@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wild Math · Interactive art and music lab</title>
+  <meta name="description" content="A gallery of playable mathematics: pieces you can steer, hear, save and reopen.">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip" href="#gallery">Skip to the gallery</a>
+  <header class="site-header hero">
+    <div>
+      <p class="eyebrow">Interactive art and music lab</p>
+      <h1>Wild Math</h1>
+      <p class="tagline">Mathematics you can play. Each piece is a small world with a few dials: turn them, listen, and keep the moments you like.</p>
+      <p><a class="btn small" href="proofs.html">Math and proofs for every lab</a></p>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="starters-title">
+      <h2 id="starters-title">Start with these</h2>
+      <p class="tagline">New here? These three are the easiest to get into. Each opens with a short walkthrough.</p>
+      <ul class="gallery" id="starters"></ul>
+    </section>
+    <section aria-labelledby="gallery-title">
+      <h2 id="gallery-title">All the labs</h2>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
+    <section aria-labelledby="saved-title">
+      <h2 id="saved-title">Your saved pieces</h2>
+      <div id="saved-panel" class="saved-panel"></div>
+      <p class="saved-status" id="saved-status" role="status" aria-live="polite"></p>
+    </section>
+    <noscript><p class="notice">The gallery needs JavaScript. The first lab is at <a href="labs/kuramoto.html">labs/kuramoto.html</a>.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <p>Wild Math prototype. Nothing you do here leaves your device.</p>
+  </footer>
+  <script type="module" src="js/gallery.js"></script>
+</body>
+</html>

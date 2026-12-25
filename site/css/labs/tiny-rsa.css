@@ -1,0 +1,39 @@
+/* RSA with tiny primes: the ring is looked at, not dragged, and the panels under it fold away. */
+
+.stage canvas.rsa-canvas, .stage canvas.rsa-canvas:active { cursor: default; touch-action: manipulation; }
+
+/* The readouts here are phrases, not single numbers: let them wrap inside their boxes. */
+.readouts dt { white-space: normal; }
+.readouts dd { font-size: 0.95rem; overflow-wrap: anywhere; }
+
+.rsa-warning { margin: 0 0 0.4rem; padding: 0.3rem 0.55rem; border-left: 3px solid var(--danger); background: var(--ink); border-radius: 0 8px 8px 0; font-size: 0.8rem; line-height: 1.35; }
+.rsa-banner { margin: 0 0 0.45rem; font-size: 0.9rem; font-weight: 600; }
+.rsa-banner[data-by="machine"], .rsa-banner[data-by="you"] { color: var(--accent); }
+
+.rsa-guess { display: grid; gap: 0.25rem; }
+.rsa-guess-label { font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.rsa-guess-row { display: flex; gap: 0.5rem; }
+.rsa-guess-row input { flex: 1 1 6rem; min-width: 0; font-family: var(--mono); }
+.rsa-guess-row .btn { flex: 0 0 auto; }
+.rsa-guess-result { margin: 0.3rem 0 0.25rem; min-height: 1.3em; font-variant-numeric: tabular-nums; }
+
+.rsa-fold { border-top: 1px solid var(--line); }
+.rsa-fold > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.9rem; list-style: none; }
+.rsa-fold > summary::before { content: "▸"; margin-right: 0.45rem; color: var(--muted); }
+.rsa-fold[open] > summary::before { content: "▾"; }
+.rsa-fold > summary::-webkit-details-marker { display: none; }
+.rsa-fold .hint { margin: 0.3rem 0; }
+.rsa-fold .hint strong { color: var(--text); }
+
+.rsa-table-wrap { overflow-x: auto; padding-bottom: 0.4rem; }
+.rsa-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.rsa-table caption { caption-side: top; text-align: left; color: var(--muted); font-size: 0.82rem; padding-bottom: 0.3rem; }
+.rsa-table th, .rsa-table td { padding: 0.22rem 0.35rem; text-align: left; border-bottom: 1px solid var(--line); }
+.rsa-table thead th { color: var(--muted); font-weight: 600; font-size: 0.76rem; }
+.rsa-table tbody th { font: 700 0.95rem var(--mono); }
+.rsa-table td { font-family: var(--mono); overflow-wrap: anywhere; }
+.rsa-table td.rsa-back { color: var(--teal); font-weight: 700; }
+
+.rsa-meter { display: block; width: 100%; height: 154px; }
+.rsa-meter-text { display: grid; gap: 0.4rem; font-size: 0.86rem; color: var(--muted); padding-bottom: 0.3rem; }
+.rsa-meter-text strong { color: var(--text); }

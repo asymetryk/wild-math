@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RSA with tiny primes · Wild Math</title>
+  <meta name="description" content="A playable lab about public-key locks: make an RSA key from two tiny primes, send a message as jumps round a ring of numbers, and watch an eavesdropper get in by factoring. A meter shows what factoring costs at real sizes. The keys here are toys and protect nothing.">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/labs/tiny-rsa.css">
+</head>
+<body>
+  <a class="skip" href="#lab-root">Skip to the lab</a>
+  <header class="site-header">
+    <a class="back" href="../index.html"><span aria-hidden="true">←</span> Gallery</a>
+    <div>
+      <h1>RSA with tiny primes</h1>
+      <p class="tagline">A lock anyone may use and a key only one person holds. Send a message round a ring of numbers, then race an eavesdropper to split N into its two primes.</p>
+    </div>
+  </header>
+  <main id="lab-root">
+    <noscript><p class="notice">This lab needs JavaScript to make the toy keys and draw the ring of numbers.</p></noscript>
+  </main>
+  <script type="module" src="../js/labs/tiny-rsa/main.js"></script>
+</body>
+</html>

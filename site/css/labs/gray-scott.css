@@ -1,0 +1,4 @@
+/* Gray–Scott patterns: the picture is painted on, so it shows a brush cursor, not a hand. */
+
+.stage canvas.gs-canvas, .stage canvas.gs-canvas:active { cursor: crosshair; }
+.gs-scheme { margin: 0; }

@@ -1,0 +1,15 @@
+/* Cellular automata: the grid is edited in place, and the editor under it folds away. */
+
+.stage canvas.ca-canvas, .stage canvas.ca-canvas:active { cursor: cell; }
+.stage canvas.ca-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+.ca-caption { margin: 0; }
+.ca-edit { margin-top: 0.35rem; border-top: 1px solid var(--line); }
+.ca-edit > summary { min-height: 44px; line-height: 44px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.ca-edit > .hint { margin: 0 0 0.5rem; }
+.ca-pad .ca-key { flex: 0 0 44px; min-width: 44px; padding-inline: 0; font-size: 1.1rem; }
+.ca-pad .ca-switch { flex: 1 1 7rem; }
+.ca-cursor { display: block; margin: 0.45rem 0; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.ca-patterns select { flex: 1 1 9rem; min-width: 0; }
+.ca-patterns .btn { flex: 1 1 8rem; }
+.ca-patterns .hint { margin: 0.4rem 0 0; }

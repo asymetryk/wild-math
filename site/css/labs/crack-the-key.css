@@ -1,0 +1,34 @@
+/* Crack the key: the board is tapped, never dragged, and the panels under it fold away. */
+
+.stage canvas.ck-canvas, .stage canvas.ck-canvas:active { cursor: pointer; touch-action: manipulation; }
+.stage canvas.ck-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* The readouts here are phrases, not single numbers: let them wrap inside their boxes. */
+.readouts dt { white-space: normal; }
+.readouts dd { font-size: 0.95rem; overflow-wrap: anywhere; }
+
+.ck-warning { margin: 0 0 0.4rem; padding: 0.3rem 0.55rem; border-left: 3px solid var(--danger); background: var(--ink); border-radius: 0 8px 8px 0; font-size: 0.8rem; line-height: 1.35; }
+.ck-banner { margin: 0 0 0.45rem; font-size: 0.9rem; font-weight: 600; }
+.ck-banner[data-state="solved"] { color: var(--accent); }
+.ck-banner[data-state="exhausted"] { color: var(--teal); }
+.ck-pad { flex-wrap: nowrap; }
+.ck-pad .ck-key { flex: 0 0 44px; min-width: 44px; padding-inline: 0; font-size: 1.1rem; }
+.ck-pad .ck-try { flex: 1 1 6rem; min-width: 0; padding-inline: 0.4rem; white-space: nowrap; }
+.ck-selected { margin: 0.35rem 0 0.2rem; font-variant-numeric: tabular-nums; }
+
+.ck-fold { border-top: 1px solid var(--line); }
+.ck-fold > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.ck-fold > summary::before { content: "▸"; margin-right: 0.45rem; color: var(--muted); }
+.ck-fold[open] > summary::before { content: "▾"; }
+.ck-fold > summary::-webkit-details-marker { display: none; }
+.ck-fold > summary { list-style: none; }
+.ck-fold .hint { margin: 0.3rem 0; }
+
+.ck-step { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.12rem 0; }
+.ck-step-name { color: var(--muted); font-size: 0.82rem; min-width: 0; }
+.ck-tiles { display: flex; gap: 0.2rem; flex: none; }
+.ck-tile { min-width: 1.35rem; padding: 0.08rem 0.2rem; text-align: center; border: 1px solid var(--line); border-radius: 5px; background: var(--ink); font: 600 0.85rem/1.3 var(--mono); }
+
+.ck-meter { display: block; width: 100%; height: 138px; }
+.ck-meter-text { display: grid; gap: 0.4rem; font-size: 0.86rem; color: var(--muted); padding-bottom: 0.3rem; }
+.ck-meter-text strong { color: var(--text); }

@@ -1,0 +1,4 @@
+/* Lorenz lab: the row of turn, tilt and zoom buttons under the gap plot. */
+.view-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.5rem; }
+.view-keys .btn { padding-inline: 0; min-height: 44px; font-size: 1.15rem; }
+.view-note { margin: 0.5rem 0 0; }
