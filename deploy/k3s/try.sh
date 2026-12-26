@@ -24,7 +24,7 @@ kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w && (nohup node tests/browser/se
 STATUS=0
 for SUITE in $SUITES; do
   echo "## suite: $SUITE"
-  kubectl exec "$POD" -n "$NS" -- sh -c "cd /tmp/w/tests/browser && BASE=http://127.0.0.1:8080 LABS=${LABS:-} SHOTS=/tmp/w/shots node $SUITE.mjs" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
+  kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w/tests/browser && BASE=http://127.0.0.1:8080 LABS="$2" SHOTS=/tmp/w/shots node "$1.mjs"' _ "$SUITE" "${LABS:-}" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
   kubectl exec "$POD" -n "$NS" -- sh -c 'pkill -9 -f "[c]hrome-linux" >/dev/null 2>&1; rm -rf /tmp/wm-* >/dev/null 2>&1; true' || true
 done
 mkdir -p evidence

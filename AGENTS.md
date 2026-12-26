@@ -11,4 +11,4 @@
   - `deploy/k3s/try.sh [suites]` runs browser suites against this checkout's own `site/`, served inside a throwaway pod, without touching the shared preview. Use it on feature branches and worktrees; `LABS=<id> deploy/k3s/try.sh labs` runs the generic all-labs suite for one lab.
 - Adding a lab: read `docs/LAB_CONTRACT.md`. Keep the model free of DOM code so it can be tested in Node.
 - The preview is not production. Remove it with `kubectl delete namespace wild-math-preview`.
-- Copy on the pages is plain language for curious non-specialists. No analytics, no network calls, no external fonts or scripts.
+- Copy on the pages is plain language for curious non-specialists. No analytics, no network calls, no external fonts or scripts. `site/_headers` enforces this with a content security policy, which also blocks inline scripts and style attributes; the test server sends the same headers.

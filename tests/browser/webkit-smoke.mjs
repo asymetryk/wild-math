@@ -26,6 +26,15 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
+/** The screenshot tool adds a stylesheet of its own, which the page's policy blocks: ignore that message only. */
+async function shoot(file) {
+  if (!SHOTS) return;
+  const before = errors.length;
+  await page.screenshot({ path: `${SHOTS}/${file}` });
+  await page.waitForTimeout(50);
+  errors.push(...errors.splice(before).filter((text) => !text.startsWith('Refused to apply a stylesheet')));
+}
+
 const state = () => page.evaluate(() => {
   const sim = window.wildMath.getSim();
   return {
@@ -58,7 +67,7 @@ const bright = await page.evaluate(() => {
   return n;
 });
 check('WebKit: the ring canvas has lights drawn on it', bright > 200, `${bright} bright pixels`);
-if (SHOTS) await page.screenshot({ path: `${SHOTS}/webkit-iphone-lab.png` });
+await shoot(`webkit-iphone-lab.png`);
 
 await page.getByRole('button', { name: 'Pause' }).tap();
 s = await state();
@@ -118,7 +127,7 @@ const gallery = await page.evaluate(() => ({
   overflow: document.documentElement.scrollWidth - window.innerWidth,
 }));
 check('WebKit: gallery shows 16 cards and the saved piece, no overflow', gallery.cards === 16 && gallery.saved.includes('WebKit piece') && gallery.overflow <= 0, JSON.stringify(gallery));
-if (SHOTS) await page.screenshot({ path: `${SHOTS}/webkit-iphone-gallery.png` });
+await shoot(`webkit-iphone-gallery.png`);
 
 // Every live lab in WebKit: it loads, runs, paints, plays on a tap, pauses, and fits the screen.
 const liveLabs = await page.evaluate(() => import('/js/core/registry.js').then((m) => m.LABS.filter((l) => l.status === 'live').map((l) => ({ id: l.id, href: l.href }))));
@@ -147,7 +156,7 @@ for (const lab of liveLabs) {
   check(`WebKit ${lab.id}: loads, runs, paints, pauses and steps by touch, fits the screen, example agrees`,
     seen.time > 0.5 && !seen.paused && seen.painted > 40 && !seen.bad && seen.overflow <= 0 && seen.check === 'ok' && paused && t2 > t1 && errors.length === before,
     JSON.stringify({ ...seen, paused, stepped: t2 > t1, errors: errors.slice(before, before + 3) }));
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/webkit-${lab.id}.png` });
+  await shoot(`webkit-${lab.id}.png`);
 }
 
 check('WebKit: no JavaScript errors', errors.length === 0, errors.slice(0, 4).join(' | '));

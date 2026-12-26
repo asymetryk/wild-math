@@ -1,0 +1,6 @@
+# Response headers for every file, read by Cloudflare when the site is deployed.
+# The policy allows only this site's own files, plus pictures and sound made on the page.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

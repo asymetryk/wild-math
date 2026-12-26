@@ -7,6 +7,9 @@
 
 import { check, evaluate, tap, send, press, device, goto, reload, labReady, sleep, freshBrowser, waitFor, typeText, section, shot, finish } from './harness.mjs';
 
+/** The status of a link on the page, asked from here because the page's own policy blocks requests. */
+const statusOf = async (href) => (await fetch(new URL(href, await evaluate('location.href')))).status;
+
 const PHONE = { width: 390, height: 844, mobile: true };
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 await device(PHONE);
@@ -119,7 +122,7 @@ for (const lab of labs) {
   const targets = [...new Set(inLab?.related ?? [])];
   const broken = [];
   for (const href of targets) {
-    const status = await evaluate(`fetch(new URL(${JSON.stringify(href)}, location.href)).then((r) => r.status)`);
+    const status = await statusOf(href);
     if (status !== 200) broken.push(`${href} ${status}`);
   }
   await goto(`proofs.html#${lab.id}`);
@@ -129,7 +132,7 @@ for (const lab of labs) {
     return { open: d.open, check: d.querySelector('.check')?.dataset.check, live: Boolean(d.querySelector('summary .tag.live')),
       labLinks: [...d.querySelectorAll('a.btn')].map((a) => a.getAttribute('href')), use: d.querySelector('[class*="badge use-"]')?.textContent ?? '',
       sources: d.querySelectorAll('[id*="-source-"]').length, external: [...d.querySelectorAll('a[rel~="external"]')].map((a) => a.href) }; })()`);
-  const labLinkStatus = onPage.labLinks.length ? await evaluate(`fetch(new URL(${JSON.stringify(onPage.labLinks[0])}, location.href)).then((r) => r.status)`) : 0;
+  const labLinkStatus = onPage.labLinks.length ? await statusOf(onPage.labLinks[0]) : 0;
   row.proof = Boolean(inLab && inLab.check === 'ok' && inLab.proofSteps >= 2 && inLab.proofsLink.endsWith(`#${lab.id}`) && onPage.open && onPage.check === 'ok' && onPage.live && labLinkStatus === 200 && broken.length === 0);
   row.proofDetail = `${inLab?.kind || 'no proof'} with ${inLab?.proofSteps ?? 0} steps; worked example ${inLab?.check === 'ok' ? 'recomputed and agrees' : 'FAILED'}; lab to proofs page and back both open; ${targets.length} related-lab links open`;
   check(name('proof links work in both directions and the worked example agrees'), row.proof, JSON.stringify({ inLab, onPage, labLinkStatus, broken }));

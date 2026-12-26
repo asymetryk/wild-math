@@ -9,6 +9,7 @@ import { harmonicAmplitudes, envelope, renderClip, encodeWav, decodeWav, clipToW
 import { DEFAULT_SOUND, SCALE_IDS } from '../site/js/core/session.js';
 import { createKuramoto } from '../site/js/labs/kuramoto/model.js';
 import { kuramotoMusic } from '../site/js/labs/kuramoto/lab.js';
+import { spawnSync } from 'node:child_process';
 
 const FIREFLIES = { coupling: 2.2, count: 40, spread: 1 };
 const kuramotoNotes = ({ seed = '1729', params = FIREFLIES, steps = 1200, sound = DEFAULT_SOUND, sim } = {}) =>
@@ -232,4 +233,23 @@ test('note log: keeps a rolling window and cuts clips that start at zero', () =>
   assert.deepEqual(log.clip(4, 15).duration, 4, 'a young run gives a shorter clip');
   log.clear();
   assert.deepEqual(log.clip(40, 15).events, []);
+});
+
+test('sequencer: an absurd saved time never hangs the page', () => {
+  // Run in a child process with a time limit, so a loop that never ends fails instead of hanging the suite.
+  const script = `
+    import { createSequencer } from ${JSON.stringify(new URL('../site/js/core/music.js', import.meta.url).href)};
+    for (const time of [1e15, 2e15, 2 ** 53, 1e300, Number.MAX_VALUE, Infinity, NaN]) {
+      for (const tempo of [40, 120, 240]) {
+        const seq = createSequencer({ tempo });
+        seq.reset(time);
+        seq.push([{ degree: 3 }]);
+        seq.advance(time + 1 / 120);
+        seq.reset(0);
+        seq.push([{ degree: 3 }]);
+        if (seq.advance(0).length !== 1) throw new Error('silent after a reset from ' + time);
+      }
+    }`;
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], { timeout: 10000, encoding: 'utf8' });
+  assert.equal(child.status, 0, child.stderr || 'timed out');
 });

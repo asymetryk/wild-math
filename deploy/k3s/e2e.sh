@@ -21,7 +21,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs -C tests/browser -cf - . | kubectl exec -i "$
 STATUS=0
 for SUITE in $SUITES; do
   echo "## suite: $SUITE"
-  kubectl exec "$POD" -n "$NS" -- sh -c "cd /tmp/w && LABS=${LABS:-} SHOTS=/tmp/w/shots node $SUITE.mjs" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
+  kubectl exec "$POD" -n "$NS" -- sh -c 'cd /tmp/w && LABS="$2" SHOTS=/tmp/w/shots node "$1.mjs"' _ "$SUITE" "${LABS:-}" || { STATUS=$?; echo "## suite $SUITE FAILED (exit $STATUS)"; }
   # Make sure the suite's browser is gone before the next one starts.
   kubectl exec "$POD" -n "$NS" -- sh -c 'pkill -9 -f "[c]hrome-linux" >/dev/null 2>&1; rm -rf /tmp/wm-* >/dev/null 2>&1; true' || true
 done

@@ -358,3 +358,56 @@ test('codec: grids survive a round trip and damaged text is refused', () => {
   assert.equal(base64ToFloats(floatsToBase64([NaN]), 1), null);
   assert.equal(base64ToFloats('AAAA', 1), null);
 });
+
+test('pieces: values that cannot become text or a number are skipped, not thrown', () => {
+  const bad = { toString: 1, valueOf: 1 };
+  const session = { v: 2, lab: 'kuramoto', seed: '1', params: {}, state: null };
+  const good = { name: 'Good', lab: 'kuramoto', session };
+  for (const damaged of [
+    { ...good, name: bad }, { ...good, savedAt: bad }, { ...good, session: { ...session, sound: { tempo: bad } } },
+  ]) {
+    const text = JSON.stringify({ format: PIECE_FORMAT, formatVersion: 1, pieces: [damaged, good] });
+    const result = parsePieces(text, { isKnownLab: () => true });
+    assert.equal(result.ok, true);
+    assert.deepEqual([result.pieces.length, result.skipped], [1, 1]);
+  }
+  const sim = createKuramoto({ seed: '1', count: 5 });
+  sim.restore({ ...sim.snapshot(), t: bad });
+  assert.equal(sim.time, 0);
+});
+
+test('store: saves changed by hand get a text name and only inline pictures', () => {
+  const storage = memoryStorage();
+  storage.setItem('wildmath:v1:saves', JSON.stringify([
+    { id: 'a', lab: 'kuramoto', name: 5, thumb: 'https://example.com/x.png', session: {} },
+  ]));
+  const store = createStore(storage);
+  assert.equal(store.getSave('a').name, 'Untitled');
+  assert.equal(store.getSave('a').thumb, null);
+  assert.equal(store.remix('a').entry.name, 'Untitled (remix)');
+});
+
+test('session and store: hostile values left in storage never throw', () => {
+  const bad = { toString: 1, valueOf: 1 };
+  const specs = [{ id: 'coupling', type: 'range', min: 0, max: 8, step: 0.1, value: 2 }];
+  const session = { v: 2, lab: 'kuramoto', seed: '1', params: { coupling: 2 }, state: null };
+  for (const damaged of [{ ...session, params: { coupling: bad } }, { ...session, sound: { tempo: bad } }]) {
+    assert.doesNotThrow(() => readSession(damaged, { labId: 'kuramoto', specs }));
+  }
+  // Written as text, because JSON.stringify itself runs out of stack on nesting this deep.
+  const nested = (text) => text.replaceAll('"DEEP"', '['.repeat(20000) + ']'.repeat(20000));
+  const deep = 'DEEP';
+  const storage = memoryStorage();
+  storage.setItem('wildmath:v1:saves', nested(JSON.stringify([
+    { id: 'date', lab: 'kuramoto', name: 'A', savedAt: bad, session },
+    { id: 'lab', lab: bad, name: 'B', savedAt: 1, session },
+    { id: 'deep', lab: 'kuramoto', name: 'C', savedAt: 1, session: { ...session, state: deep } },
+    { id: 'extra', lab: 'kuramoto', name: 'E', savedAt: 1, session, extra: deep },
+    { id: '\ud800', lab: 'kuramoto', name: 'F', savedAt: 1, session },
+  ])));
+  const store = createStore(storage);
+  assert.deepEqual(store.listSaves().map((s) => [s.id, s.savedAt]), [['date', 0]]);
+  assert.equal(store.remix('deep').reason, 'missing');
+  const file = nested(JSON.stringify({ format: PIECE_FORMAT, formatVersion: 1, pieces: [{ name: 'D', lab: 'kuramoto', session: { ...session, state: deep } }] }));
+  assert.equal(parsePieces(file, { isKnownLab: () => true }).ok, false);
+});

@@ -6,7 +6,10 @@
 // Browser storage is small (about 5 MB per site, shared by every lab) and the browser may
 // clear it. Pieces worth keeping should also be exported to a file: see pieces.js.
 
+import { isShallow } from './session.js';
+
 export const MAX_SAVES = 60;
+const SAVE_ID = /^[\w-]+$/; // ids go into links
 const MAX_THUMB_CHARS = 60000;
 
 /** A stand-in used when localStorage is blocked (private mode, embedded frames). */
@@ -41,6 +44,7 @@ export function cleanThumb(thumb) {
 
 export function createStore(storage, { namespace = 'wildmath:v1', now = () => Date.now() } = {}) {
   const key = (name) => `${namespace}:${name}`;
+  const cleanName = (name) => String(name ?? '').trim().slice(0, 60) || 'Untitled';
 
   function read(name, fallback) {
     try {
@@ -60,9 +64,16 @@ export function createStore(storage, { namespace = 'wildmath:v1', now = () => Da
     }
   }
 
+  /** Names, dates and pictures are checked on the way out too: storage may have been changed by hand. */
   function allSaves() {
     const list = read('saves', []);
-    return Array.isArray(list) ? list.filter((s) => s && typeof s.id === 'string') : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter((s) => s && typeof s.id === 'string' && SAVE_ID.test(s.id) && typeof s.lab === 'string' && isShallow(s)).map((s) => ({
+      ...s,
+      name: cleanName(typeof s.name === 'string' ? s.name : ''),
+      savedAt: Number.isFinite(s.savedAt) ? s.savedAt : 0,
+      thumb: cleanThumb(s.thumb),
+    }));
   }
 
   /** Add an entry at the top. If storage refuses it with a thumbnail, try once more without. */
@@ -81,8 +92,6 @@ export function createStore(storage, { namespace = 'wildmath:v1', now = () => Da
     for (let n = 2; list.some((s) => s.id === id); n++) id = `${labId}-${stamp.toString(36)}-${n}`;
     return id;
   }
-
-  const cleanName = (name) => String(name ?? '').trim().slice(0, 60) || 'Untitled';
 
   const api = {
     saveSession: (labId, session) => write(`session:${labId}`, session),

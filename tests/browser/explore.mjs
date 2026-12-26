@@ -2,7 +2,7 @@
 // page, equations are wired to the lab's controls, worked examples are recomputed in the
 // browser, the mathematics is readable by a screen reader, and links carry the lab's state.
 
-import { check, evaluate, tap, press, shot, device, goto, reload, labReady, sleep, setControl, freshBrowser, waitFor, section, finish, BASE } from './harness.mjs';
+import { pageErrors, check, evaluate, tap, press, shot, device, goto, reload, labReady, sleep, setControl, freshBrowser, waitFor, section, finish, BASE } from './harness.mjs';
 
 const state = () => evaluate(`({ params: window.wildMath.getParams(), seed: window.wildMath.getSeed(), palette: window.wildMath.getPalette().id, time: window.wildMath.getSim().time, paused: window.wildMath.paused })`);
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ''`);
@@ -152,5 +152,27 @@ await goto('proofs.html#ex-recurrences-proof');
 await waitFor("document.querySelectorAll('#proofs > details').length === 16");
 check('a link to a proof opens the lab section and the proof', (await evaluate("document.querySelector('#recurrences').open && document.querySelector('#ex-recurrences-proof').open")) === true);
 await shot('desktop-proofs-binet');
+
+// ---------------------------------------------------------------- damaged links and the content security policy
+section('damaged links and the security policy');
+await goto('labs/kuramoto.html');
+await goto('proofs.html#%');
+await waitFor("document.querySelectorAll('#proofs > details').length === 16");
+check('a damaged link shows the page with its first section open', (await evaluate("document.querySelector('#proofs > details').open")) === true);
+// Only the k3s preview server does not send site/_headers. Everywhere else the policy must be there.
+const policy = (await fetch(`${BASE}/proofs.html`)).headers.get('content-security-policy');
+if (policy || !new URL(BASE).hostname.startsWith('wild-math-preview.')) {
+  const errorsBefore = pageErrors.length;
+  const blocked = await evaluate(`(async () => {
+    const seen = [];
+    addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective));
+    const s = document.createElement('script'); s.textContent = 'window.injected = true'; document.head.append(s);
+    await fetch('css/site.css').catch(() => {});
+    await new Promise((done) => setTimeout(done, 200));
+    return { ran: Boolean(window.injected), seen };
+  })()`);
+  check('the policy blocks inline scripts and network calls', !blocked.ran && blocked.seen.includes('script-src-elem') && blocked.seen.includes('connect-src'), JSON.stringify(blocked));
+  pageErrors.length = errorsBefore; // the two blocked attempts above are logged as errors on purpose
+} else console.log('# skipped: this server sends no content security policy');
 
 finish();

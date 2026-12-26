@@ -35,7 +35,12 @@ summary.dataset.agreed = String(agreed);
 
 /** Open the lab named in the address, and whatever holds a linked source or proof. */
 function openFromHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  let id;
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return; // a damaged link: show the page as usual
+  }
   if (!id) return;
   const target = document.getElementById(id);
   if (!target) return;
@@ -44,4 +49,4 @@ function openFromHash() {
 }
 addEventListener('hashchange', openFromHash);
 openFromHash();
-if (!location.hash) list.querySelector('details').open = true;
+if (!list.querySelector('details[open]')) list.querySelector('details').open = true;

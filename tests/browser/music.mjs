@@ -136,7 +136,7 @@ const replay = await evaluate(`(async () => {
 })()`);
 check('the exported clip replays', replay.t > 0.5 && replay.error === null, JSON.stringify(replay));
 const decoded = await evaluate(`(async () => {
-  const bytes = await (await fetch(document.querySelector('audio.clip-player').src)).arrayBuffer();
+  const bytes = await window.__blobs.get(document.querySelector('audio.clip-player').src).arrayBuffer();
   const view = new DataView(bytes);
   let peak = 0;
   for (let i = 44; i + 1 < bytes.byteLength; i += 2) peak = Math.max(peak, Math.abs(view.getInt16(i, true)));

@@ -229,13 +229,16 @@ export async function freshBrowser(path) {
 /** Downloads cannot be saved in the test pod, so record what the page tried to download instead. */
 export const DOWNLOAD_SPY = `
   window.__downloads = [];
+  window.__blobs = new Map(); // address → blob: the page's own policy blocks fetching them
   const realCreate = URL.createObjectURL.bind(URL);
   URL.createObjectURL = (blob) => {
     const record = { type: blob.type, size: blob.size, name: null, text: null, head: null };
     window.__downloads.push(record);
     if (/json|text/.test(blob.type)) blob.text().then((t) => { record.text = t; });
     else blob.arrayBuffer().then((b) => { record.head = Array.from(new Uint8Array(b.slice(0, 12))); });
-    return realCreate(blob);
+    const url = realCreate(blob);
+    window.__blobs.set(url, blob);
+    return url;
   };
   const realClick = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {

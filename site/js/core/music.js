@@ -117,6 +117,9 @@ export function createSequencer({ tempo = DEFAULT_SOUND.tempo, scale = DEFAULT_S
     /** Everything due up to this simulation time, as note events ready to play or record. */
     advance(time) {
       const out = [];
+      // A piece file can carry any time at all. Past 2^53 ticks, tick++ no longer changes the
+      // number and the loop would never end, so such a run simply stays silent.
+      if (!Number.isSafeInteger(Math.floor((time + 1e-9) / grid) + 1)) return out;
       while (tick * grid <= time + 1e-9) {
         if (pending.size) {
           const due = [...pending.values()].sort((a, b) => b.gain - a.gain || a.degree - b.degree).slice(0, maxPerTick);

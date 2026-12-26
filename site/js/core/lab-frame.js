@@ -669,6 +669,15 @@ export function mountLab(root, lab) {
     announce(saveMessage(result));
   }
 
+  /** Put a stored state back. One too damaged to read must not take the page down: start from the seed. */
+  function restoreSim(state) {
+    try {
+      sim.restore(state);
+    } catch {
+      sim = lab.createSim({ seed, params });
+    }
+  }
+
   /** Load a stored piece into the running lab. */
   function load(entry, { play }) {
     const session = entry && readSession(entry.session, { labId: lab.id, specs: lab.params });
@@ -679,7 +688,7 @@ export function mountLab(root, lab) {
     params = session.params;
     sound = session.sound;
     buildSim();
-    sim.restore(session.state);
+    restoreSim(session.state);
     resetMusic();
     if (session.palette) setPalette(session.palette);
     if (session.camera) view?.setCamera?.(session.camera); else view?.resetCamera?.();
@@ -742,7 +751,7 @@ export function mountLab(root, lab) {
   // ---------- start
   seedInput.value = seed;
   sim = lab.createSim({ seed, params });
-  if (restoredState) sim.restore(restoredState);
+  if (restoredState) restoreSim(restoredState);
   soundChanged();
   resetMusic();
   view = lab.createView({ stage, aux, api });
